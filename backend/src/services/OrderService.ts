@@ -3,6 +3,10 @@ import { OrderRepository } from '../repositories/OrderRepository';
 export class OrderService {
   constructor(private orderRepo: OrderRepository) {}
 
+  async createOrder(orderNumber: string) {
+    return await this.orderRepo.createOrder(orderNumber);
+  }
+
   async getOrderStatus(orderNumber: string): Promise<{
     found: boolean;
     orderNumber?: string;

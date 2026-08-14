@@ -1,5 +1,3 @@
-import { Pool, QueryResult } from 'pg';
-
 export interface ReturnRecord {
   id: string;
   order_id: string;
@@ -11,19 +9,22 @@ export interface ReturnRecord {
   refund_amount: number | null;
 }
 
-export class ReturnRepository {
-  constructor(private db: Pool) {}
+const mockReturns: ReturnRecord[] = [
+  {
+    id: 'return-1',
+    order_id: '33333333-3333-3333-3333-333333333333',
+    return_number: 'RET-001',
+    reason: 'Wrong size',
+    status: 'initiated',
+    initiated_at: new Date().toISOString(),
+    refunded_at: null,
+    refund_amount: null
+  }
+];
 
+export class ReturnRepository {
   async findByReturnNumber(returnNumber: string): Promise<ReturnRecord | null> {
-    const query = `
-      SELECT id, order_id, return_number, reason, status, initiated_at, 
-             refunded_at, refund_amount
-      FROM returns
-      WHERE return_number = $1
-      LIMIT 1
-    `;
-    
-    const result: QueryResult<ReturnRecord> = await this.db.query(query, [returnNumber]);
-    return result.rows[0] || null;
+    const ret = mockReturns.find(r => r.return_number === returnNumber);
+    return ret || null;
   }
 }

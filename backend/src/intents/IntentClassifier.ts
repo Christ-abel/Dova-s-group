@@ -4,7 +4,7 @@ export interface UserInput {
 }
 
 export interface ClassifiedIntent {
-  type: 'order_status' | 'return_question' | 'stock_check' | 'how_to_order' | 'greeting' | 'unknown';
+  type: 'order_status' | 'return_question' | 'stock_check' | 'how_to_order' | 'place_order' | 'greeting' | 'unknown';
   confidence: number;
   extractedData: Record<string, string>;
 }
@@ -26,6 +26,15 @@ export class IntentClassifier {
         type: 'greeting',
         confidence: 0.9,
         extractedData: {}
+      };
+    }
+
+    if (this.matchesPlaceOrderPattern(message)) {
+      const productId = this.extractProductId(message);
+      return {
+        type: 'place_order',
+        confidence: productId ? 0.95 : 0.8,
+        extractedData: { productId }
       };
     }
 
@@ -100,6 +109,16 @@ export class IntentClassifier {
     return patterns.some(p => p.test(message));
   }
 
+  private matchesPlaceOrderPattern(message: string): boolean {
+    const patterns = [
+      /i want.*(buy|laptop|macbook|thinkpad|xps|hp|asus|acer)/i,
+      /order a /i,
+      /can i buy/i,
+      /purchase/i
+    ];
+    return patterns.some(p => p.test(message));
+  }
+
   private matchesReturnPattern(message: string): boolean {
     const patterns = [
       /return/i,
@@ -134,12 +153,19 @@ export class IntentClassifier {
   }
 
   private extractProductId(message: string): string {
+    if (/macbook/i.test(message) || /apple/i.test(message)) return 'MacBook Pro';
+    if (/thinkpad/i.test(message) || /lenovo/i.test(message)) return 'ThinkPad X1';
+    if (/xps/i.test(message) || /dell/i.test(message)) return 'Dell XPS';
+    if (/hp/i.test(message)) return 'HP Envy';
+    if (/asus/i.test(message) || /rog/i.test(message)) return 'Asus ROG';
+    if (/acer/i.test(message)) return 'Acer Swift';
+
     const match = message.match(/product[\s-]?(\w+)|\b([A-Z]{3}\d{3})\b/i);
     return match ? (match[1] || match[2]).toUpperCase() : '';
   }
 
   private extractSize(message: string): string {
-    const match = message.match(/\b(XS|S|M|L|XL|XXL)\b/i);
+    const match = message.match(/\b(\d{1,4}(GB|TB))\b/i);
     return match ? match[1].toUpperCase() : '';
   }
 }

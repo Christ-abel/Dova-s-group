@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import { Pool } from 'pg';
 import { OrderRepository } from './repositories/OrderRepository';
 import { ReturnRepository } from './repositories/ReturnRepository';
 import { StockRepository } from './repositories/StockRepository';
@@ -9,10 +8,11 @@ import { ReturnService } from './services/ReturnService';
 import { StockService } from './services/StockService';
 import { createChatRouter } from './routes/chat.routes';
 import { createHealthRouter } from './routes/health.routes';
+import adminRouter from './routes/admin.routes';
 import { errorHandler } from './middleware/errorHandler';
 import { logger } from './middleware/logger';
 
-export function createApp(dbPool: Pool): express.Application {
+export function createApp(): express.Application {
   const app = express();
 
   // Middleware
@@ -20,10 +20,10 @@ export function createApp(dbPool: Pool): express.Application {
   app.use(express.json());
   app.use(logger);
 
-  // Initialize repositories
-  const orderRepo = new OrderRepository(dbPool);
-  const returnRepo = new ReturnRepository(dbPool);
-  const stockRepo = new StockRepository(dbPool);
+  // Initialize repositories with mock data
+  const orderRepo = new OrderRepository();
+  const returnRepo = new ReturnRepository();
+  const stockRepo = new StockRepository();
 
   // Initialize services
   const orderService = new OrderService(orderRepo);
@@ -32,6 +32,7 @@ export function createApp(dbPool: Pool): express.Application {
 
   // Routes
   app.use('/api', createChatRouter(orderService, returnService, stockService));
+  app.use('/api/admin', adminRouter);
   app.use('/', createHealthRouter());
 
   // Error handling
